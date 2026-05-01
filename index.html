@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кемпінг - Перевірка</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #020617;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --danger: #ef4444;
+            --surface: rgba(30, 41, 59, 0.5);
+            --surface-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-color);
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(239, 68, 68, 0.05), transparent 25%);
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .page {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            text-align: center;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h1.danger {
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            background: none;
+            color: var(--danger);
+            -webkit-text-fill-color: var(--danger);
+            text-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .buttons.column {
+            flex-direction: column;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        button {
+            background: var(--surface);
+            border: 1px solid var(--surface-border);
+            color: var(--text-main);
+            padding: 1rem 2rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .restart-btn {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .restart-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.5);
+            box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.2);
+            color: #fef2f2;
+        }
+
+        /* Container & Table Styles */
+        .table-container {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            margin-top: 2rem;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        th {
+            background: rgba(0, 0, 0, 0.2);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .day {
+            font-weight: 600;
+            color: var(--text-main);
+            width: 30%;
+            vertical-align: top;
+            font-size: 1.1rem;
+        }
+
+        td ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        td ul li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+            font-size: 1rem;
+        }
+
+        td ul li:last-child {
+            margin-bottom: 0;
+        }
+
+        td ul li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        /* Mobile Adaptability */
+        @media (max-width: 600px) {
+
+            th,
+            td {
+                padding: 1rem;
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .day {
+                padding-bottom: 0.5rem;
+                border-bottom: none;
+                color: var(--accent);
+            }
+
+            td:not(.day) {
+                padding-top: 0;
+            }
+
+            thead {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app">
+        <!-- Page 1 -->
+        <div id="page1" class="page" style="display: block; opacity: 1; transform: translateY(0);">
+            <h1>Ви дитина?</h1>
+            <div class="buttons">
+                <button onclick="goTo('denied')">Так</button>
+                <button onclick="goTo('final')">Ні</button>
+            </div>
+        </div>
+
+        <!-- Denied -->
+        <div id="denied" class="page">
+            <h1 class="danger">Доступ заборонено</h1>
+            <div class="buttons">
+                <button onclick="goTo('page1')" class="restart-btn">Почати знову</button>
+            </div>
+        </div>
+
+        <!-- Final -->
+        <div id="final" class="page">
+            <h1>Розклад Кемпінгу</h1>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>День</th>
+                            <th>Події</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="day">Понеділок</td>
+                            <td>
+                                <ul>
+                                    <li>Виїзд</li>
+                                    <li>Обід</li>
+                                    <li>Розставлення наметів</li>
+                                    <li>Гра на знайомство</li>
+                                    <li>Вечеря</li>
+                                    <li>Перегляд фільму</li>
+                                    <li>Велика гра</li>
+                                    <li>Молитва</li>
+                                    <li>Нічна посвята до команд</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="day">Вівторок</td>
+                            <td>
+                                <ul>
+                                    <li>Підйом</li>
+                                    <li>Зарядка</li>
+                                    <li>Сніданок</li>
+                                    <li>Фарбування прапорів</li>
+                                    <li>Гра «морський бій»</li>
+                                    <li>Обід</li>
+                                    <li>Гра «ставки»</li>
+                                    <li>Вільний час</li>
+                                    <li>Вечеря</li>
+                                    <li>Гра «захоплення прапора»</li>
+                                    <li>Вільний час</li>
+                                    <li>Молитва</li>
+                                    <li>Відбій</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="day">Середа</td>
+                            <td>
+                                <ul>
+                                    <li>Підйом</li>
+                                    <li>Зарядка</li>
+                                    <li>Сніданок</li>
+                                    <li>Похід до водоспаду та на річку</li>
+                                    <li>Вільний час (підготовка до програми)</li>
+                                    <li>Обід</li>
+                                    <li>Вільний час (підготовка до програми)</li>
+                                    <li>Показ мод</li>
+                                    <li>Ватра</li>
+                                    <li>Молитва</li>
+                                    <li>Нічний аукціон</li>
+                                    <li>Вільний час</li>
+                                    <li>Відбій</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="day">Четвер</td>
+                            <td>
+                                <ul>
+                                    <li>Підйом</li>
+                                    <li>Зарядка</li>
+                                    <li>Сніданок</li>
+                                    <li>Гра «зозулі»</li>
+                                    <li>Вільний час</li>
+                                    <li>Обід</li>
+                                    <li>Водні ігри</li>
+                                    <li>Вільний час</li>
+                                    <li>Мастер шеф</li>
+                                    <li>Вечеря</li>
+                                    <li>Вільний час</li>
+                                    <li>Гра «Дракула»</li>
+                                    <li>Вільний час</li>
+                                    <li>Молитва</li>
+                                    <li>Відбій</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="day">Пʼятниця</td>
+                            <td>
+                                <ul>
+                                    <li>Підйом</li>
+                                    <li>Зарядка</li>
+                                    <li>Сніданок</li>
+                                    <li>Майстер-клас «глина»</li>
+                                    <li>Вільний час</li>
+                                    <li>Обід</li>
+                                    <li>Гра «кемпінг експрес»</li>
+                                    <li>Майстер-клас «хна»</li>
+                                    <li>Вечеря</li>
+                                    <li>Гра «пошуки аніматора»</li>
+                                    <li>Сценки</li>
+                                    <li>Ватра</li>
+                                    <li>Молитва</li>
+                                    <li>Королівська ніч</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="day">Субота</td>
+                            <td>
+                                <ul>
+                                    <li>Підйом</li>
+                                    <li>Зарядка</li>
+                                    <li>Сніданок</li>
+                                    <li>Збір наметів</li>
+                                    <li>Служба</li>
+                                    <li>Виїзд</li>
+                                </ul>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isAnimating = false;
+
+        function goTo(pageId) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            const pages = document.querySelectorAll('.page');
+            let current = null;
+
+            pages.forEach(p => {
+                if (p.style.display === 'block' && p.id !== pageId) {
+                    current = p;
+                }
+            });
+
+            const next = document.getElementById(pageId);
+
+            if (current) {
+                // Плавне зникнення поточної сторінки
+                current.style.opacity = '0';
+                current.style.transform = 'translateY(-20px)';
+
+                setTimeout(() => {
+                    current.style.display = 'none';
+
+                    // Підготовка та плавна поява нової сторінки
+                    next.style.display = 'block';
+                    // Примусовий рефлоу для застосування CSS-анімації
+                    void next.offsetWidth;
+
+                    next.style.opacity = '1';
+                    next.style.transform = 'translateY(0)';
+
+                    // Прокрутка на початок, якщо це таблиця розкладу
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                    setTimeout(() => {
+                        isAnimating = false;
+                    }, 400); // Час збігається з transition в CSS
+
+                }, 400);
+            } else {
+                // Якщо не знайдено поточної сторінки (наприклад, при помилці)
+                next.style.display = 'block';
+                void next.offsetWidth;
+                next.style.opacity = '1';
+                next.style.transform = 'translateY(0)';
+                isAnimating = false;
+            }
+        }
+    </script>
+</body>
+
+</html>
